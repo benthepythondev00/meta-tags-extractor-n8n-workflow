@@ -1,0 +1,301 @@
+{
+  "name": "Watch SEO meta tags with Slack and Google Sheets",
+  "nodes": [
+    {
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -780,
+        -420
+      ],
+      "parameters": {
+        "width": 580,
+        "height": 460,
+        "content": "## Daily SEO metadata watch for n8n\n\nRuns the [Meta Tags Extractor - SEO & Open Graph Data](https://apify.com/benthepythondev/meta-tags-extractor) Actor on a schedule, normalizes every returned page, flags missing or out-of-range metadata, compares each page with the previous snapshot, sends a digest to Slack and appends changed rows to Google Sheets.\n\n**Who it is for:** SEO agencies, content and marketing teams, site owners and developers who watch page titles, meta descriptions, canonical URLs, robots directives, Open Graph, Twitter Card and hreflang tags across a fixed URL list.\n\n**How it works:** set the URL list and result cap below, attach an Apify token, run once to seed the snapshot, then activate the schedule. The snapshot lives in n8n workflow static data under `metaTagsWatchSeen`, so no database is needed.\n\n**Requirements:** an Apify API token in a Header Auth credential with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Replace the Slack webhook and Google Sheet ID placeholders before activating.\n\n**Cost:** Apify pay-per-event pricing. On 19 December 2026 the Free plan charged $0.00005 per run start and $0.0015 per returned page ($1.50 per 1,000 pages), and the Store page listed from $1.20 per 1,000 results on higher plans. A 25-page daily run costs about $1.13 for 30 days on the Free plan. The Actor reads server-returned HTML only and does not render JavaScript."
+      }
+    },
+    {
+      "name": "Configure watch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -420
+      ],
+      "parameters": {
+        "width": 400,
+        "height": 300,
+        "content": "### 1. Configure your watch\nEdit **Set watch settings**. `urls` accepts a comma or newline separated list of page URLs; bare domains get `https://`. `maxUrls` caps how many URLs are sent to the Actor (1 to 200, default 25) to control spend. Set `includeUnchanged` to `true` to append every audited page to Slack and Sheets on each run instead of only new or changed pages. Replace `slackWebhookUrl` with your incoming webhook."
+      }
+    },
+    {
+      "name": "Authorize Apify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        260,
+        -420
+      ],
+      "parameters": {
+        "width": 360,
+        "height": 220,
+        "content": "### 2. Authorize Apify\nCreate an **HTTP Request** credential of type **Header Auth** with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. The full header is `Authorization: Bearer YOUR_APIFY_TOKEN`. Select it on **Run Meta Tags Extractor**. Never paste a token into the JSON export."
+      }
+    },
+    {
+      "name": "Detect metadata changes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -420
+      ],
+      "parameters": {
+        "width": 460,
+        "height": 300,
+        "content": "### 3. Detect metadata changes and SEO issues\nThe Code node drops the Actor `no_results` marker, normalizes each page, computes local checks (title 30-60 chars, description 70-160 chars, canonical present and matching the final URL, no noindex, Open Graph title and image, Twitter Card, hreflang count) and compares tracked metadata with the snapshot in workflow static data under `metaTagsWatchSeen`. Change types: new, title_changed, description_changed, canonical_changed, robots_changed, social_changed, alternates_changed, updated, fetch_failed and recovered. Repeated identical failures are not sent again, and a failed fetch keeps the last good metadata snapshot. If nothing changed, the Code node returns no items and Slack and Sheets are skipped."
+      }
+    },
+    {
+      "name": "Deliver the digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        320
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 190,
+        "content": "### 4. Deliver the digest\nReplace the Slack webhook URL in **Set watch settings** and the Google Sheet ID on **Append to Google Sheets**. Set the tab name to `SEO Metadata Watch` (or change the node value). Both destinations receive the same changed rows; disable a node if you only need one. Each digest ends with attribution to the Meta Tags Extractor Actor."
+      }
+    },
+    {
+      "name": "Daily schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -440,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Set watch settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mt000001",
+              "name": "urls",
+              "value": "https://apify.com, https://example.com, https://www.python.org",
+              "type": "string"
+            },
+            {
+              "id": "mt000002",
+              "name": "maxUrls",
+              "value": 25,
+              "type": "number"
+            },
+            {
+              "id": "mt000003",
+              "name": "includeUnchanged",
+              "value": "false",
+              "type": "string"
+            },
+            {
+              "id": "mt000004",
+              "name": "slackWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Run Meta Tags Extractor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/benthepythondev~meta-tags-extractor/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ urls: (function (value, maxValue) { var text = Array.isArray(value) ? value.join('\\n') : String(value == null ? '' : value); var cap = Math.trunc(Number(maxValue)); if (!Number.isFinite(cap) || cap < 1) cap = 25; cap = Math.max(1, Math.min(200, cap)); var seen = {}; var urls = []; var parts = text.split(/[\\n,]+/); for (var i = 0; i < parts.length; i++) { var item = String(parts[i]).trim(); if (!item) continue; if (!/^https?:\\/\\//i.test(item)) item = 'https://' + item; var key = item.toLowerCase().replace(/\\/+$/, ''); if (seen[key]) continue; seen[key] = true; urls.push(item); if (urls.length >= cap) break; } if (!urls.length) urls = ['https://apify.com', 'https://example.com', 'https://www.python.org'].slice(0, cap); return urls; })($json.urls, $json.maxUrls) }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "name": "Compare metadata snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const settings = $('Set watch settings').first().json;\nconst input = $input.all().map((item) => item.json);\nconst scrapedAt = new Date().toISOString();\nconst rows = [];\nfor (const entry of input) {\n  if (Array.isArray(entry)) {\n    for (const row of entry) rows.push(row);\n  } else if (entry && Array.isArray(entry.items)) {\n    for (const row of entry.items) rows.push(row);\n  } else if (entry && Array.isArray(entry.data) && !entry.url) {\n    for (const row of entry.data) rows.push(row);\n  } else if (entry && typeof entry === 'object') {\n    if (entry.status === 'no_results' && !entry.url) continue;\n    rows.push(entry);\n  }\n}\n\nconst TITLE_MIN = 30;\nconst TITLE_MAX = 60;\nconst DESCRIPTION_MIN = 70;\nconst DESCRIPTION_MAX = 160;\nconst ISSUE_ORDER = [\n  'fetch_failed',\n  'missing_title',\n  'title_too_short',\n  'title_too_long',\n  'missing_description',\n  'description_too_short',\n  'description_too_long',\n  'missing_canonical',\n  'canonical_mismatch',\n  'noindex',\n  'missing_og_title',\n  'missing_og_image',\n  'missing_twitter_card',\n];\nconst TRACKED_FIELDS = [\n  'title',\n  'description',\n  'canonical_url',\n  'robots',\n  'og_title',\n  'og_description',\n  'og_image',\n  'og_type',\n  'og_url',\n  'og_site_name',\n  'twitter_card',\n  'twitter_title',\n  'twitter_description',\n  'twitter_image',\n  'alternates_text',\n  'final_url',\n  'status_code',\n  'meta_tag_count',\n];\nconst SOCIAL_PREFIXES = ['og_', 'twitter_'];\nconst CHANGE_DISPLAY = {\n  new: 'new page',\n  title_changed: 'title changed',\n  description_changed: 'description changed',\n  canonical_changed: 'canonical changed',\n  robots_changed: 'robots directive changed',\n  social_changed: 'Open Graph or Twitter Card changed',\n  alternates_changed: 'hreflang or alternate links changed',\n  updated: 'page metadata updated',\n  fetch_failed: 'fetch failed',\n  recovered: 'fetch recovered',\n  unchanged: 'unchanged',\n};\nconst CHANGED_TYPES = new Set([\n  'title_changed',\n  'description_changed',\n  'canonical_changed',\n  'robots_changed',\n  'social_changed',\n  'alternates_changed',\n  'updated',\n]);\nconst ACTOR_URL = 'https://apify.com/benthepythondev/meta-tags-extractor';\n\nconst clean = (value) => {\n  if (value === null || value === undefined) return '';\n  return String(value).replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim();\n};\nconst charLen = (text) => Array.from(text).length;\nconst normUrl = (value) => {\n  let text = String(value == null ? '' : value).trim();\n  if (!text) return '';\n  if (!/^https?:\\/\\//i.test(text)) text = 'https://' + text;\n  return text;\n};\nconst pageKey = (value) => {\n  const url = normUrl(value);\n  if (!url) return '';\n  try {\n    const u = new URL(url);\n    let path = u.pathname || '';\n    if (path === '/') path = '';\n    else if (path.endsWith('/')) path = path.replace(/\\/+$/, '');\n    return `${u.protocol}//${u.host}${path}${u.search}`;\n  } catch (error) {\n    return url.toLowerCase();\n  }\n};\nconst compareUrl = (value) => {\n  const url = normUrl(value);\n  if (!url) return '';\n  try {\n    const u = new URL(url);\n    let path = u.pathname || '';\n    if (path === '/' || path === '') path = '';\n    else path = path.replace(/\\/+$/, '');\n    return `${u.protocol}//${u.host}${path}${u.search}`;\n  } catch (error) {\n    return url.toLowerCase();\n  }\n};\n\nfunction parseRow(row, scrapedAt) {\n  const url = normUrl(clean(row.url) || clean(row.input));\n  if (!url) return null;\n  const inputUrl = normUrl(row.input) || url;\n  const finalUrl = clean(row.final_url);\n  let domain = clean(row.domain);\n  if (!domain) {\n    try {\n      domain = new URL(url).host;\n    } catch (error) {\n      domain = '';\n    }\n  }\n  const error = clean(row.error);\n  let statusCode = null;\n  if (row.status_code !== null && row.status_code !== undefined && typeof row.status_code !== 'boolean') {\n    const parsed = Number(row.status_code);\n    if (Number.isInteger(parsed)) statusCode = parsed;\n  }\n  const fetchOk = !error && statusCode !== null && statusCode >= 200 && statusCode < 400;\n  const title = clean(row.title);\n  const description = clean(row.description);\n  const robots = clean(row.robots);\n  const canonicalUrl = clean(row.canonical_url);\n  const og = row.open_graph && typeof row.open_graph === 'object' && !Array.isArray(row.open_graph) ? row.open_graph : {};\n  const twitter = row.twitter_card && typeof row.twitter_card === 'object' && !Array.isArray(row.twitter_card) ? row.twitter_card : {};\n  const alternates = Array.isArray(row.alternates) ? row.alternates : [];\n  const altParts = [];\n  let hreflangCount = 0;\n  for (const alt of alternates) {\n    if (!alt || typeof alt !== 'object') continue;\n    const href = clean(alt.href);\n    const hreflang = clean(alt.hreflang);\n    if (hreflang) hreflangCount += 1;\n    if (hreflang && href) altParts.push(`${hreflang}: ${href}`);\n    else if (href) altParts.push(href);\n  }\n  const alternatesText = altParts.join('; ');\n  const metaTags = Array.isArray(row.meta_tags) ? row.meta_tags : [];\n  let metaTagCount = metaTags.length;\n  if (row.meta_tag_count !== null && row.meta_tag_count !== undefined && row.meta_tag_count !== '') {\n    const parsed = Number(row.meta_tag_count);\n    if (Number.isInteger(parsed)) metaTagCount = parsed;\n  }\n  const checks = new Set();\n  if (!fetchOk) {\n    checks.add('fetch_failed');\n  } else {\n    if (!title) checks.add('missing_title');\n    else {\n      if (charLen(title) < TITLE_MIN) checks.add('title_too_short');\n      if (charLen(title) > TITLE_MAX) checks.add('title_too_long');\n    }\n    if (!description) checks.add('missing_description');\n    else {\n      if (charLen(description) < DESCRIPTION_MIN) checks.add('description_too_short');\n      if (charLen(description) > DESCRIPTION_MAX) checks.add('description_too_long');\n    }\n    if (!canonicalUrl) checks.add('missing_canonical');\n    else if (finalUrl && compareUrl(canonicalUrl) !== compareUrl(finalUrl)) checks.add('canonical_mismatch');\n    const robotTokens = new Set(robots.toLowerCase().split(/[\\s,]+/).filter(Boolean));\n    if (robotTokens.has('noindex') || robotTokens.has('none')) checks.add('noindex');\n    if (!clean(og.title)) checks.add('missing_og_title');\n    if (!clean(og.image)) checks.add('missing_og_image');\n    if (!clean(twitter.card)) checks.add('missing_twitter_card');\n  }\n  const issues = ISSUE_ORDER.filter((code) => checks.has(code));\n  return {\n    url,\n    input_url: inputUrl,\n    final_url: finalUrl,\n    domain,\n    status_code: statusCode,\n    title,\n    title_length: title ? charLen(title) : 0,\n    description,\n    description_length: description ? charLen(description) : 0,\n    robots,\n    noindex: issues.includes('noindex'),\n    canonical_url: canonicalUrl,\n    canonical_matches_url: Boolean(canonicalUrl && finalUrl && compareUrl(canonicalUrl) === compareUrl(finalUrl)),\n    og_title: clean(og.title),\n    og_description: clean(og.description),\n    og_image: clean(og.image),\n    og_type: clean(og.type),\n    og_url: clean(og.url),\n    og_site_name: clean(og.site_name),\n    twitter_card: clean(twitter.card),\n    twitter_title: clean(twitter.title),\n    twitter_description: clean(twitter.description),\n    twitter_image: clean(twitter.image),\n    alternates_count: alternates.length,\n    hreflang_count: hreflangCount,\n    alternates_text: alternatesText,\n    meta_tag_count: metaTagCount,\n    issues,\n    issue_count: issues.length,\n    issues_text: issues.join(', '),\n    error,\n    fetch_ok: fetchOk,\n    source: 'meta-tags-extractor',\n    scraped_at: scrapedAt,\n    change_type: 'new',\n    changed_fields: '',\n    previous_values: '{}',\n    first_seen: scrapedAt,\n    last_seen: scrapedAt,\n  };\n}\n\nconst parsedRows = [];\nconst byKey = new Map();\nfor (const row of rows) {\n  if (!row || typeof row !== 'object') continue;\n  const parsed = parseRow(row, scrapedAt);\n  if (!parsed) continue;\n  const key = pageKey(parsed.url);\n  if (byKey.has(key)) {\n    const index = byKey.get(key);\n    if (!parsedRows[index].fetch_ok && parsed.fetch_ok) parsedRows[index] = parsed;\n    continue;\n  }\n  byKey.set(key, parsedRows.length);\n  parsedRows.push(parsed);\n}\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.metaTagsWatchSeen || typeof staticData.metaTagsWatchSeen !== 'object' || Array.isArray(staticData.metaTagsWatchSeen)) {\n  staticData.metaTagsWatchSeen = {};\n}\nconst seen = staticData.metaTagsWatchSeen;\nconst includeUnchanged = settings.includeUnchanged === true || ['true', '1', 'yes', 'on'].includes(String(settings.includeUnchanged == null ? '' : settings.includeUnchanged).trim().toLowerCase());\nconst emitted = [];\n\nfor (const row of parsedRows) {\n  const key = pageKey(row.url);\n  const previous = seen[key];\n  if (!row.fetch_ok) {\n    const currentError = row.error || 'fetch failed';\n    if (!previous) {\n      const entry = {};\n      for (const field of TRACKED_FIELDS) entry[field] = null;\n      entry.failed = true;\n      entry.error = currentError;\n      entry.first_seen = scrapedAt;\n      entry.last_seen = scrapedAt;\n      seen[key] = entry;\n      const out = { ...row, change_type: 'fetch_failed', changed_fields: '', previous_values: '{}', first_seen: scrapedAt, last_seen: scrapedAt };\n      emitted.push(out);\n      continue;\n    }\n    const previousFailed = Boolean(previous.failed);\n    const previousError = clean(previous.error);\n    if (previousFailed && previousError === currentError) {\n      previous.last_seen = scrapedAt;\n      continue;\n    }\n    const entry = { ...previous, failed: true, error: currentError, last_seen: scrapedAt };\n    seen[key] = entry;\n    const out = {\n      ...row,\n      change_type: 'fetch_failed',\n      changed_fields: 'error',\n      previous_values: JSON.stringify({ error: previousError }),\n      first_seen: previous.first_seen || scrapedAt,\n      last_seen: scrapedAt,\n    };\n    emitted.push(out);\n    continue;\n  }\n\n  const current = {};\n  for (const field of TRACKED_FIELDS) current[field] = row[field] === undefined ? null : row[field];\n  if (!previous) {\n    const entry = { ...current, failed: false, error: '', first_seen: scrapedAt, last_seen: scrapedAt };\n    seen[key] = entry;\n    const out = { ...row, change_type: 'new', changed_fields: '', previous_values: '{}', first_seen: scrapedAt, last_seen: scrapedAt };\n    emitted.push(out);\n    continue;\n  }\n  const changedFields = TRACKED_FIELDS.filter((field) => (current[field] === undefined ? null : current[field]) !== (previous[field] === undefined ? null : previous[field]));\n  const previousFailed = Boolean(previous.failed);\n  const firstSeen = previous.first_seen || scrapedAt;\n  let changeType = 'unchanged';\n  if (previousFailed) changeType = 'recovered';\n  else if (!changedFields.length) changeType = 'unchanged';\n  else if (changedFields.includes('title')) changeType = 'title_changed';\n  else if (changedFields.includes('description')) changeType = 'description_changed';\n  else if (changedFields.includes('canonical_url')) changeType = 'canonical_changed';\n  else if (changedFields.includes('robots')) changeType = 'robots_changed';\n  else if (changedFields.some((field) => SOCIAL_PREFIXES.some((prefix) => field.startsWith(prefix)))) changeType = 'social_changed';\n  else if (changedFields.includes('alternates_text')) changeType = 'alternates_changed';\n  else changeType = 'updated';\n  const entry = { ...current, failed: false, error: '', first_seen: firstSeen, last_seen: scrapedAt };\n  seen[key] = entry;\n  if (changeType === 'unchanged' && !includeUnchanged) continue;\n  const previousValues = {};\n  for (const field of changedFields) previousValues[field] = previous[field] === undefined ? null : previous[field];\n  const out = {\n    ...row,\n    change_type: changeType,\n    changed_fields: changedFields.join(', '),\n    previous_values: JSON.stringify(previousValues),\n    first_seen: firstSeen,\n    last_seen: scrapedAt,\n  };\n  emitted.push(out);\n}\n\nconst counts = {\n  count: emitted.length,\n  new_count: 0,\n  changed_count: 0,\n  failed_count: 0,\n  recovered_count: 0,\n  unchanged_count: 0,\n  pages_audited: parsedRows.length,\n  pages_with_issues: 0,\n  total_issue_count: 0,\n};\nfor (const row of emitted) {\n  if (row.change_type === 'new') counts.new_count += 1;\n  else if (CHANGED_TYPES.has(row.change_type)) counts.changed_count += 1;\n  else if (row.change_type === 'fetch_failed') counts.failed_count += 1;\n  else if (row.change_type === 'recovered') counts.recovered_count += 1;\n  else if (row.change_type === 'unchanged') counts.unchanged_count += 1;\n  if (row.issue_count) {\n    counts.pages_with_issues += 1;\n    counts.total_issue_count += Number(row.issue_count);\n  }\n}\ncounts.change_count = counts.new_count + counts.changed_count + counts.failed_count + counts.recovered_count;\n\nconst pageWord = counts.pages_audited === 1 ? 'page' : 'pages';\nlet subject = 'SEO metadata: 0 changes';\nif (counts.change_count === 0) {\n  if (counts.unchanged_count) subject = `SEO metadata audit: ${counts.pages_audited} ${pageWord}, 0 changes`;\n} else {\n  const changeWord = counts.change_count === 1 ? 'change' : 'changes';\n  subject = `SEO metadata watch: ${counts.change_count} ${changeWord} across ${counts.pages_audited} ${pageWord}`;\n}\n\nconst displayValue = (value) => (value === null || value === undefined || value === '' ? '(none)' : String(value));\nconst lines = [subject, ''];\nif (!emitted.length) {\n  lines.push(`Pages audited: ${counts.pages_audited}. No new pages, metadata changes or fetch failures.`);\n}\nemitted.forEach((row, index) => {\n  lines.push(`${index + 1}. ${row.url}`);\n  lines.push(`   change: ${CHANGE_DISPLAY[row.change_type] || row.change_type}`);\n  const changedFields = row.changed_fields || '';\n  if (changedFields) {\n    lines.push(`   changed fields: ${changedFields}`);\n    let previous = {};\n    try {\n      previous = JSON.parse(row.previous_values || '{}');\n    } catch (error) {\n      previous = {};\n    }\n    for (const field of changedFields.split(',').map((part) => part.trim()).filter(Boolean)) {\n      const currentValue = field === 'error' ? row.error : row[field];\n      const oldValue = field === 'error' ? previous.error : previous[field];\n      lines.push(`   ${field}: ${displayValue(oldValue)} -> ${displayValue(currentValue)}`);\n    }\n  }\n  lines.push(`   title: ${row.title || '(none)'} (${row.title_length} chars)`);\n  lines.push(`   description: ${row.description || '(none)'} (${row.description_length} chars)`);\n  lines.push(`   canonical: ${row.canonical_url || '(none)'}`);\n  lines.push(`   robots: ${row.robots || '(none)'}`);\n  lines.push(`   og title: ${row.og_title || '(none)'} | og image: ${row.og_image || '(none)'}`);\n  lines.push(`   twitter card: ${row.twitter_card || '(none)'} | hreflang: ${row.hreflang_count}`);\n  lines.push(`   issues: ${row.issues_text || 'none'}`);\n  if (row.error) lines.push(`   error: ${row.error}`);\n});\nlines.push('');\nlines.push(`Metadata extracted from public HTML by the Meta Tags Extractor Actor (${ACTOR_URL}).`);\nlines.push(`Processed ${scrapedAt}. Local checks: title ${TITLE_MIN}-${TITLE_MAX} chars, description ${DESCRIPTION_MIN}-${DESCRIPTION_MAX} chars, canonical, robots, Open Graph, Twitter Card and hreflang. No JavaScript rendering.`);\nlines.push(`Powered by ${ACTOR_URL}`);\nconst digest = lines.join('\\n');\n\nif (!emitted.length) return [];\nreturn [{\n  json: {\n    ...counts,\n    subject,\n    digest,\n    scraped_at: scrapedAt,\n    include_unchanged: includeUnchanged,\n    slackWebhookUrl: settings.slackWebhookUrl || '',\n    changes: emitted,\n  },\n}];\n"
+      }
+    },
+    {
+      "name": "Send Slack digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.slackWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.subject + '\\n\\n' + $json.digest) }}\n}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "name": "Split page rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        700,
+        120
+      ],
+      "parameters": {
+        "fieldToSplitOut": "changes",
+        "options": {}
+      }
+    },
+    {
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        980,
+        120
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "SEO Metadata Watch"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Daily schedule": {
+      "main": [
+        [
+          {
+            "node": "Set watch settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set watch settings": {
+      "main": [
+        [
+          {
+            "node": "Run Meta Tags Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Meta Tags Extractor": {
+      "main": [
+        [
+          {
+            "node": "Compare metadata snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare metadata snapshot": {
+      "main": [
+        [
+          {
+            "node": "Send Slack digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split page rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split page rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "meta-tags-watch-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

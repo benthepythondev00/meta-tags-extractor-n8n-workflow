@@ -1,0 +1,87 @@
+name: Meta Tags Extractor SEO Watch
+description: Run the Meta Tags Extractor Apify Actor and report title, description, canonical, robots, Open Graph and Twitter Card changes plus SEO issues.
+author: benthepythondev
+branding:
+  icon: search
+  color: blue
+inputs:
+  apify_token:
+    description: Apify API token with permission to run Actors.
+    required: true
+  urls:
+    description: Page URLs to audit, separated by commas or newlines. Bare domains get https:// added.
+    required: false
+    default: https://apify.com, https://example.com, https://www.python.org
+  max_urls:
+    description: Maximum number of URLs sent to the Actor, 1 to 200. Defaults to 25 and caps run cost.
+    required: false
+    default: "25"
+  include_unchanged:
+    description: Set true to include every audited page in the JSON, digest and Sheets rows, not only new or changed pages.
+    required: false
+    default: "false"
+  state_path:
+    description: JSON file storing the last successful metadata snapshot per URL. Leave empty to report every page as new.
+    required: false
+    default: meta-tags-state.json
+  output_path:
+    description: File path for the JSON array of changed or audited page rows.
+    required: false
+    default: meta-tags-rows.json
+  digest_path:
+    description: File path for the plain-text Slack or email digest.
+    required: false
+    default: meta-tags-digest.txt
+outputs:
+  count:
+    description: Number of rows written to output_path.
+    value: ${{ steps.run.outputs.count }}
+  change_count:
+    description: Number of new, changed, failed or recovered pages, excluding unchanged rows.
+    value: ${{ steps.run.outputs.change_count }}
+  new_count:
+    description: Number of pages seen for the first time.
+    value: ${{ steps.run.outputs.new_count }}
+  changed_count:
+    description: Number of pages whose metadata changed.
+    value: ${{ steps.run.outputs.changed_count }}
+  failed_count:
+    description: Number of pages that failed to fetch or returned an HTTP error.
+    value: ${{ steps.run.outputs.failed_count }}
+  recovered_count:
+    description: Number of previously failed pages that fetched successfully again.
+    value: ${{ steps.run.outputs.recovered_count }}
+  pages_audited:
+    description: Number of unique pages returned by the Actor.
+    value: ${{ steps.run.outputs.pages_audited }}
+  pages_with_issues:
+    description: Number of emitted rows with at least one local SEO issue.
+    value: ${{ steps.run.outputs.pages_with_issues }}
+  subject:
+    description: One-line subject for the digest.
+    value: ${{ steps.run.outputs.subject }}
+  digest:
+    description: Plain-text digest of changes and SEO issues, ready for Slack or email.
+    value: ${{ steps.run.outputs.digest }}
+  output_path:
+    description: Path of the written JSON rows file.
+    value: ${{ steps.run.outputs.output_path }}
+  digest_path:
+    description: Path of the written digest file.
+    value: ${{ steps.run.outputs.digest_path }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        APIFY_TOKEN: ${{ inputs.apify_token }}
+        META_TAGS_URLS: ${{ inputs.urls }}
+        META_TAGS_MAX_URLS: ${{ inputs.max_urls }}
+        META_TAGS_INCLUDE_UNCHANGED: ${{ inputs.include_unchanged }}
+        META_TAGS_STATE_FILE: ${{ inputs.state_path }}
+      run: |
+        python3 "${{ github.action_path }}/scripts/run_meta_tags_watch.py" \
+          --output "${{ inputs.output_path }}" \
+          --digest-output "${{ inputs.digest_path }}" \
+          --github-output "$GITHUB_OUTPUT"

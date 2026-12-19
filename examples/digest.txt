@@ -1,0 +1,33 @@
+SEO metadata watch: 3 changes across 3 pages
+
+1. https://apify.com
+   change: new page
+   title: Apify: Marketplace of ready-to-run tools for AI (47 chars)
+   description: Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, and integrate your apps and AI agents. (143 chars)
+   canonical: https://apify.com
+   robots: index,follow
+   og title: Apify: Marketplace of ready-to-run tools for AI | og image: https://apify.com/og-image?title=Thousands+of+tools%0Afor+your+AI
+   twitter card: summary_large_image | hreflang: 0
+   issues: none
+2. https://example.com
+   change: new page
+   title: Example Domain (14 chars)
+   description: (none) (0 chars)
+   canonical: (none)
+   robots: (none)
+   og title: (none) | og image: (none)
+   twitter card: (none) | hreflang: 0
+   issues: title_too_short, missing_description, missing_canonical, missing_og_title, missing_og_image, missing_twitter_card
+3. https://www.python.org
+   change: new page
+   title: Welcome to Python.org (21 chars)
+   description: The official home of the Python Programming Language (52 chars)
+   canonical: (none)
+   robots: (none)
+   og title: Welcome to Python.org | og image: https://www.python.org/static/opengraph-icon-200x200.png
+   twitter card: (none) | hreflang: 0
+   issues: title_too_short, description_too_short, missing_canonical, missing_twitter_card
+
+Metadata extracted from public HTML by the Meta Tags Extractor Actor (https://apify.com/benthepythondev/meta-tags-extractor).
+Processed 2026-12-19T09:26:09Z. Local checks: title 30-60 chars, description 70-160 chars, canonical, robots, Open Graph, Twitter Card and hreflang. No JavaScript rendering.
+Powered by https://apify.com/benthepythondev/meta-tags-extractor

@@ -1,0 +1,36 @@
+# Meta Tags Extractor SEO Watch with n8n and GitHub Actions
+
+> Importable n8n workflow and composite GitHub Action that run the Meta Tags Extractor Apify Actor on a schedule, normalize returned page metadata, flag missing or out-of-range SEO tags, compare each URL with the previous snapshot, and send a digest of new and changed pages to Slack with optional Google Sheets rows.
+
+## Key facts
+
+- Workflow file: `workflows/meta-tags-watch.json`
+- Actor: https://apify.com/benthepythondev/meta-tags-extractor
+- Business: apify, publisher benthepythondev
+- Purpose: run the Meta Tags Extractor Actor on a schedule over a URL list, check metadata locally and alert on changes between runs
+- Outputs: url, input_url, final_url, domain, status_code, title, title_length, description, description_length, robots, noindex, canonical_url, canonical_matches_url, og_title, og_description, og_image, og_type, og_url, og_site_name, twitter_card, twitter_title, twitter_description, twitter_image, alternates_count, hreflang_count, alternates_text, meta_tag_count, issues, issue_count, issues_text, error, fetch_ok, source, scraped_at, change_type, changed_fields, previous_values, first_seen, last_seen
+- Local checks: fetch_failed, missing_title, title_too_short (under 30 chars), title_too_long (over 60 chars), missing_description, description_too_short (under 70 chars), description_too_long (over 160 chars), missing_canonical, canonical_mismatch, noindex, missing_og_title, missing_og_image, missing_twitter_card
+- Change detection: per-URL snapshot under `metaTagsWatchSeen` in n8n workflow static data or a JSON state file for the GitHub Action; change types new, title_changed, description_changed, canonical_changed, robots_changed, social_changed, alternates_changed, updated, fetch_failed and recovered; repeated identical failures are suppressed and a failed fetch keeps the last good metadata
+- Settings: `urls` (comma or newline separated list), `maxUrls` (1 to 200, default 25), `includeUnchanged` (default false), `slackWebhookUrl`
+- Deliveries: Slack incoming webhook, Google Sheets append, or a JSON file and plain-text digest from the GitHub Action
+- Credentials: one Apify API token in a Header Auth credential. No browser, LLM key, database or target-site login.
+- Price: Apify pay-per-event billing on the Actor page. On 19 December 2026 the Store page listed from $1.20 per 1,000 results and the Free plan event prices were $0.00005 per run start and $0.0015 per returned page. A 25-page daily run costs $0.03755 per run, about $1.13 for 30 days on the Free plan.
+- Coverage: the Actor takes only `urls` and reads server-returned HTML over HTTP with no JavaScript rendering. It returns title, description, robots, canonical URL, Open Graph, Twitter Card, alternate links, raw meta tags, meta_tag_count, request metadata and error. It does not return JSON-LD, headings, word count, image alt text, links, Core Web Vitals or performance scores.
+- Data source: public web pages submitted by the user through the Apify Actor. Source terms and Apify Store terms apply; this project is not affiliated with or endorsed by Apify.
+
+## Files
+
+- [README.md](https://github.com/benthepythondev00/meta-tags-extractor-n8n-workflow/blob/main/README.md): setup, settings, output fields, SEO checks, change detection, cost, terms, comparison and FAQ
+- [meta-tags-watch.json](https://github.com/benthepythondev00/meta-tags-extractor-n8n-workflow/blob/main/workflows/meta-tags-watch.json): importable n8n workflow
+- [action.yml](https://github.com/benthepythondev00/meta-tags-extractor-n8n-workflow/blob/main/action.yml): composite GitHub Action
+- [run_meta_tags_watch.py](https://github.com/benthepythondev00/meta-tags-extractor-n8n-workflow/blob/main/scripts/run_meta_tags_watch.py): standard-library Python runner
+- [real-run.json](https://github.com/benthepythondev00/meta-tags-extractor-n8n-workflow/blob/main/examples/real-run.json): three real rows from the live Actor run on 19 December 2026
+- [digest.txt](https://github.com/benthepythondev00/meta-tags-extractor-n8n-workflow/blob/main/examples/digest.txt): digest built from the live run
+
+## Links
+
+- Meta Tags Extractor Actor: https://apify.com/benthepythondev/meta-tags-extractor
+- Apify MCP tool URL: https://mcp.apify.com/?tools=benthepythondev/meta-tags-extractor
+- Apify Actor runs API: https://docs.apify.com/api/v2/act-runs-post
+- n8n HTTP Request node: https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/
+- GitHub Action metadata syntax: https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions

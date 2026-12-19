@@ -1,0 +1,299 @@
+[{
+  "input": "https://apify.com",
+  "url": "https://apify.com",
+  "final_url": "https://apify.com",
+  "domain": "apify.com",
+  "status_code": 200,
+  "title": "Apify: Marketplace of ready-to-run tools for AI",
+  "description": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, and integrate your apps and AI agents.",
+  "robots": "index,follow",
+  "canonical_url": "https://apify.com",
+  "open_graph": {
+    "title": "Apify: Marketplace of ready-to-run tools for AI",
+    "description": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, and integrate your apps and AI agents.",
+    "url": "https://apify.com",
+    "site_name": "Apify",
+    "locale": "en_US",
+    "image": "https://apify.com/og-image?title=Thousands+of+tools%0Afor+your+AI",
+    "image:type": "image/png",
+    "image:width": "1200",
+    "image:height": "630",
+    "image:alt": "Thousands of tools for your AI",
+    "type": "website"
+  },
+  "twitter_card": {
+    "card": "summary_large_image",
+    "creator": "@apify",
+    "title": "Apify: Marketplace of ready-to-run tools for AI",
+    "description": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, and integrate your apps and AI agents.",
+    "image": "https://apify.com/og-image?title=Thousands+of+tools%0Afor+your+AI",
+    "image:alt": "Thousands of tools for your AI",
+    "image:type": "image/png",
+    "image:width": "1200",
+    "image:height": "630"
+  },
+  "alternates": [
+    {
+      "href": "https://apify.com/llms.txt",
+      "hreflang": null,
+      "type": "text/plain"
+    }
+  ],
+  "meta_tags": [
+    {
+      "key": "viewport",
+      "content": "width=device-width, initial-scale=1"
+    },
+    {
+      "key": "theme-color",
+      "content": "#020202"
+    },
+    {
+      "key": "color-scheme",
+      "content": "dark"
+    },
+    {
+      "key": "description",
+      "content": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, and integrate your apps and AI agents."
+    },
+    {
+      "key": "keywords",
+      "content": "tools for AI,AI agents,web scraper,web crawler,scraping,data extraction,API"
+    },
+    {
+      "key": "robots",
+      "content": "index,follow"
+    },
+    {
+      "key": "og:title",
+      "content": "Apify: Marketplace of ready-to-run tools for AI"
+    },
+    {
+      "key": "og:description",
+      "content": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, and integrate your apps and AI agents."
+    },
+    {
+      "key": "og:url",
+      "content": "https://apify.com"
+    },
+    {
+      "key": "og:site_name",
+      "content": "Apify"
+    },
+    {
+      "key": "og:locale",
+      "content": "en_US"
+    },
+    {
+      "key": "og:image",
+      "content": "https://apify.com/og-image?title=Thousands+of+tools%0Afor+your+AI"
+    },
+    {
+      "key": "og:image:type",
+      "content": "image/png"
+    },
+    {
+      "key": "og:image:width",
+      "content": "1200"
+    },
+    {
+      "key": "og:image:height",
+      "content": "630"
+    },
+    {
+      "key": "og:image:alt",
+      "content": "Thousands of tools for your AI"
+    },
+    {
+      "key": "og:type",
+      "content": "website"
+    },
+    {
+      "key": "twitter:card",
+      "content": "summary_large_image"
+    },
+    {
+      "key": "twitter:creator",
+      "content": "@apify"
+    },
+    {
+      "key": "twitter:title",
+      "content": "Apify: Marketplace of ready-to-run tools for AI"
+    },
+    {
+      "key": "twitter:description",
+      "content": "Thousands of tools to automate your business. Get real-time web data, track competitors, generate leads, and integrate your apps and AI agents."
+    },
+    {
+      "key": "twitter:image",
+      "content": "https://apify.com/og-image?title=Thousands+of+tools%0Afor+your+AI"
+    },
+    {
+      "key": "twitter:image:alt",
+      "content": "Thousands of tools for your AI"
+    },
+    {
+      "key": "twitter:image:type",
+      "content": "image/png"
+    },
+    {
+      "key": "twitter:image:width",
+      "content": "1200"
+    },
+    {
+      "key": "twitter:image:height",
+      "content": "630"
+    },
+    {
+      "key": "next-size-adjust",
+      "content": null
+    }
+  ],
+  "meta_tag_count": 27,
+  "error": null
+},
+{
+  "input": "https://example.com",
+  "url": "https://example.com",
+  "final_url": "https://example.com",
+  "domain": "example.com",
+  "status_code": 200,
+  "title": "Example Domain",
+  "description": null,
+  "robots": null,
+  "canonical_url": null,
+  "open_graph": {},
+  "twitter_card": {},
+  "alternates": [],
+  "meta_tags": [],
+  "meta_tag_count": 0,
+  "error": null
+},
+{
+  "input": "https://www.python.org",
+  "url": "https://www.python.org",
+  "final_url": "https://www.python.org",
+  "domain": "www.python.org",
+  "status_code": 200,
+  "title": "Welcome to Python.org",
+  "description": "The official home of the Python Programming Language",
+  "robots": null,
+  "canonical_url": null,
+  "open_graph": {
+    "type": "website",
+    "site_name": "Python.org",
+    "title": "Welcome to Python.org",
+    "description": "The official home of the Python Programming Language",
+    "image": "https://www.python.org/static/opengraph-icon-200x200.png",
+    "image:secure_url": "https://www.python.org/static/opengraph-icon-200x200.png",
+    "url": "https://www.python.org/"
+  },
+  "twitter_card": {},
+  "alternates": [
+    {
+      "href": "https://peps.python.org/peps.rss",
+      "hreflang": null,
+      "type": "application/rss+xml"
+    },
+    {
+      "href": "https://www.python.org/jobs/feed/rss/",
+      "hreflang": null,
+      "type": "application/rss+xml"
+    },
+    {
+      "href": "https://pyfound.blogspot.com/feeds/posts/default?alt=rss",
+      "hreflang": null,
+      "type": "application/rss+xml"
+    },
+    {
+      "href": "https://blog.python.org/rss.xml",
+      "hreflang": null,
+      "type": "application/rss+xml"
+    },
+    {
+      "href": "https://www.python.org/downloads/feed.rss",
+      "hreflang": null,
+      "type": "application/rss+xml"
+    }
+  ],
+  "meta_tags": [
+    {
+      "key": "application-name",
+      "content": "Python.org"
+    },
+    {
+      "key": "apple-mobile-web-app-title",
+      "content": "Python.org"
+    },
+    {
+      "key": "apple-mobile-web-app-capable",
+      "content": "yes"
+    },
+    {
+      "key": "apple-mobile-web-app-status-bar-style",
+      "content": "black"
+    },
+    {
+      "key": "viewport",
+      "content": "width=device-width, initial-scale=1.0"
+    },
+    {
+      "key": "HandheldFriendly",
+      "content": "True"
+    },
+    {
+      "key": "format-detection",
+      "content": "telephone=no"
+    },
+    {
+      "key": "msapplication-TileImage",
+      "content": "/static/metro-icon-144x144.png"
+    },
+    {
+      "key": "msapplication-TileColor",
+      "content": "#3673a5"
+    },
+    {
+      "key": "msapplication-navbutton-color",
+      "content": "#3673a5"
+    },
+    {
+      "key": "description",
+      "content": "The official home of the Python Programming Language"
+    },
+    {
+      "key": "keywords",
+      "content": "Python programming language object oriented web free open source software license documentation download community"
+    },
+    {
+      "key": "og:type",
+      "content": "website"
+    },
+    {
+      "key": "og:site_name",
+      "content": "Python.org"
+    },
+    {
+      "key": "og:title",
+      "content": "Welcome to Python.org"
+    },
+    {
+      "key": "og:description",
+      "content": "The official home of the Python Programming Language"
+    },
+    {
+      "key": "og:image",
+      "content": "https://www.python.org/static/opengraph-icon-200x200.png"
+    },
+    {
+      "key": "og:image:secure_url",
+      "content": "https://www.python.org/static/opengraph-icon-200x200.png"
+    },
+    {
+      "key": "og:url",
+      "content": "https://www.python.org/"
+    }
+  ],
+  "meta_tag_count": 19,
+  "error": null
+}]

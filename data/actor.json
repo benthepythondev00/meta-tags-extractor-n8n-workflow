@@ -1,0 +1,71 @@
+{
+  "actor": "benthepythondev/meta-tags-extractor",
+  "actor_id": "6n06NoTVc5q96umDJ",
+  "name": "meta-tags-extractor",
+  "title": "Meta Tags Extractor - SEO & Open Graph Data",
+  "description": "Extract page title, meta description, robots, canonical URL, Open Graph tags, Twitter Card tags and alternate links from web pages.",
+  "categories": [
+    "SEO_TOOLS",
+    "MARKETING",
+    "AUTOMATION"
+  ],
+  "store_url": "https://apify.com/benthepythondev/meta-tags-extractor",
+  "markdown_url": "https://apify.com/benthepythondev/meta-tags-extractor.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/meta-tags-extractor",
+  "store_price_label": "from $1.20 / 1,000 results",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "price_usd": 5e-05,
+      "tier_prices_usd": {
+        "FREE": 5e-05,
+        "BRONZE": 4.5e-05,
+        "SILVER": 4.25e-05,
+        "GOLD": 4e-05
+      },
+      "title": "Actor Start",
+      "is_one_time": true,
+      "is_primary": false
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "price_usd": 0.0015,
+      "tier_prices_usd": {
+        "FREE": 0.0015,
+        "BRONZE": 0.00135,
+        "SILVER": 0.001275,
+        "GOLD": 0.0012
+      },
+      "title": "result",
+      "is_one_time": false,
+      "is_primary": true
+    }
+  ],
+  "upcoming_pricing": null,
+  "input_schema": {
+    "properties": [
+      "urls"
+    ],
+    "urls_default": [
+      "https://apify.com"
+    ],
+    "urls_prefill": [
+      "https://apify.com"
+    ],
+    "urls_description": "Web pages to extract meta tags from.",
+    "required": []
+  },
+  "stats": {
+    "total_runs": 169,
+    "total_users": 3,
+    "monthly_users": 0,
+    "success_rate_30d": {
+      "ABORTED": 0,
+      "FAILED": 0,
+      "SUCCEEDED": 27,
+      "TIMED-OUT": 0,
+      "TOTAL": 27
+    }
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~meta-tags-extractor"
+}
